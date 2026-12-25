@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -6,6 +6,8 @@ from typing import Literal, List, Optional, Union
 import uuid
 import os
 import base64
+import hmac
+from urllib.parse import unquote
 from pathlib import Path
 from fastapi.responses import FileResponse
 # --- Supabase用のライブラリを追加 ---
@@ -20,6 +22,21 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 # Supabaseクライアントの初期化
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY else None
+
+# 管理者パスワード（コードには書かず、Renderの環境変数 ADMIN_PASSWORD に設定する）
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+
+if not ADMIN_PASSWORD:
+    print("⚠️ 警告: ADMIN_PASSWORD が設定されていません。動物の登録・削除は無効になります。")
+
+
+def require_admin(x_admin_password: str = Header(default="")):
+    """登録・削除の前に管理者パスワードを確認する（値はURLエンコードで届く）"""
+    if not ADMIN_PASSWORD:
+        raise HTTPException(status_code=503, detail="サーバーに管理者パスワードが設定されていません")
+    if not hmac.compare_digest(unquote(x_admin_password).encode(), ADMIN_PASSWORD.encode()):
+        raise HTTPException(status_code=401, detail="管理者パスワードが正しくありません")
+
 
 app = FastAPI()
 
@@ -59,7 +76,11 @@ def get_animals():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Read error: {e}")
 
-@app.post("/add_animal")
+@app.post("/admin/login", dependencies=[Depends(require_admin)])
+def admin_login():
+    return {"status": "ok"}
+
+@app.post("/add_animal", dependencies=[Depends(require_admin)])
 def add_animal(request: AddAnimalRequest):
     new_uuid = str(uuid.uuid4())
     image_url = ""
@@ -130,7 +151,7 @@ def remove_favorite(uuid: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {e}")
 
-@app.delete("/animals/{uuid}")
+@app.delete("/animals/{uuid}", dependencies=[Depends(require_admin)])
 def delete_animal(uuid: str):
     try:
         # 1. お気に入りテーブルから削除（存在する場合のみ）

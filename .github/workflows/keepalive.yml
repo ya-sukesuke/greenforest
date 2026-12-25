@@ -1,0 +1,21 @@
+name: Supabase keepalive
+
+# Supabaseの無料プランは利用が少ないと停止するため、1日1回データを読みに行く
+on:
+  schedule:
+    - cron: "23 20 * * *" # 毎日 5:23 (日本時間)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: /animals を読み込む
+        # Renderの起動待ちがあるので、失敗しても30秒おきに再試行する
+        run: >
+          curl --fail --silent --show-error --output /dev/null
+          --max-time 120 --retry 8 --retry-delay 30 --retry-all-errors
+          https://greenforest.onrender.com/animals

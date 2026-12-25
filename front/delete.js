@@ -1,7 +1,7 @@
 // delete.js
 // パスワードチェック（管理者ログインチェック）
 (function() {
-    if (sessionStorage.getItem('admin_logged_in') !== 'true') {
+    if (!sessionStorage.getItem(ADMIN_PASSWORD_KEY)) {
         window.location.href = "admin.html";
     } else {
         document.documentElement.style.display = "block";
@@ -159,8 +159,14 @@ confirmDeleteBtn.addEventListener('click', async () => {
 
     try {
         const response = await fetch(`${API_URL}/${targetUuid}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            headers: adminHeaders()
         });
+
+        if (response.status === 401) {
+            backToAdminLogin();
+            return;
+        }
 
         if (!response.ok) throw new Error('サーバーエラーが発生しました');
 

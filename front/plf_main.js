@@ -1,6 +1,6 @@
 // パスワードチェック（管理者ログインチェック）
 (function() {
-    if (sessionStorage.getItem('admin_logged_in') !== 'true') {
+    if (!sessionStorage.getItem(ADMIN_PASSWORD_KEY)) {
         window.location.href = "admin.html";
     } else {
         document.documentElement.style.display = "block";
@@ -131,9 +131,14 @@ async function initApp() {
             // サーバーにデータを送信
             const res = await fetch(API_POST_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...adminHeaders() },
                 body: JSON.stringify(payload)
             });
+
+            if (res.status === 401) {
+                backToAdminLogin();
+                return;
+            }
 
             if (res.ok) {
                 const resultData = await res.json();
