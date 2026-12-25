@@ -7,7 +7,7 @@
     }
 })();
 
-const API_POST_URL = "/add_animal";
+const API_POST_URL = API_BASE + "/add_animal";
 
 // Base64変換関数
 function toBase64(file) {

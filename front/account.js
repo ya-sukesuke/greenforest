@@ -1,4 +1,4 @@
-const API_GET_URL = "/animals";
+const API_GET_URL = API_BASE + "/animals";
 const STORAGE_FAVORITE_KEY = "favorites"; // ローカルストレージのお気に入りキー
 
 const favoriteContainer = document.getElementById("favoriteContainer");

@@ -8,7 +8,7 @@
     }
 })();
 
-const API_URL = "/animals";
+const API_URL = API_BASE + "/animals";
 
 let targetUuid = null;
 let targetCardElement = null;

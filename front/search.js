@@ -1,5 +1,5 @@
-const API_GET_URL = "/animals";
-const API_FAVORITE_URL = "/favorites";
+const API_GET_URL = API_BASE + "/animals";
+const API_FAVORITE_URL = API_BASE + "/favorites";
 
 const LINE_OFFICIAL_ACCOUNT_ID = "@889qbfcv";
 
